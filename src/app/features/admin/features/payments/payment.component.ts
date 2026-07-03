@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { PaymentsService } from './services/payments.service';
+import { KpiCardComponent } from '../../features/dashboard/components/kpi-card/kpi-card.component';
 
 type PaymentStatus = 'COMPLETED' | 'PENDING' | 'FAILED' | 'CANCELLED';
 
@@ -32,7 +33,7 @@ const STATUS_META: Record<PaymentStatus, { label: string; className: string }> =
 @Component({
   selector: 'app-payment',
   standalone: true,
-  imports: [CommonModule, PaginationComponent],
+  imports: [CommonModule, PaginationComponent, KpiCardComponent],
   templateUrl: './payment.component.html',
   styleUrl: './payment.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -12,6 +12,7 @@ import {
 } from './components/ticket-view-modal/ticket-view-modal.component';
 import { TicketCheckInModalComponent } from './components/ticket-check-in-modal/ticket-check-in-modal.component';
 import { AdminTicketListItemDto } from '../../../admin-api.models';
+import { KpiCardComponent } from '../../../features/dashboard/components/kpi-card/kpi-card.component';
 
 @Component({
   selector: 'app-tickets-management',
@@ -24,6 +25,7 @@ import { AdminTicketListItemDto } from '../../../admin-api.models';
     PaginationComponent,
     TicketViewModalComponent,
     TicketCheckInModalComponent,
+    KpiCardComponent,
   ],
   templateUrl: './tickets-management.html',
   styleUrl: './tickets-management.css',

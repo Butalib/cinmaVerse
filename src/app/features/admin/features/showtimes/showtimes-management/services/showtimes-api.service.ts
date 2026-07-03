@@ -1,18 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { map, Observable, throwError } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { ApiClientService } from '../../../../../../core/http/api-client.service';
 import type { ShowtimesTableRow } from '../components/showtimes-table/showtimes-table.component';
 import { AdminPagedResponse, AdminShowtimeDto } from '../../../../admin-api.models';
 
 export interface CreateShowtimePayload {
-  movieTitle: string;
-  branchName: string;
-  hallName: string;
-  date: string;
-  startTime: string;
-  endTime: string;
+  movieId: number;
+  branchId: number;
+  hallId: number;
+  showStartTime: string;
   price: number;
-  totalSeats: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -63,30 +60,24 @@ export class ShowtimesApiService {
       );
   }
 
+  /**
+   * Sends a POST request to create a new showtime.
+   * The payload already contains numeric IDs (movieId, hallId, branchId)
+   * and an ISO showStartTime string, so no conversion is needed.
+   *
+   * Runs: when the admin submits the create-showtime form.
+   * Returns: Observable<ShowtimesTableRow> — the newly created showtime row.
+   */
   createShowtime(payload: CreateShowtimePayload): Observable<ShowtimesTableRow> {
-    const showStartTime = `${payload.date}T${payload.startTime}:00`;
-    const movieId = this.extractNumericId(payload.movieTitle);
-    const hallId = this.extractNumericId(payload.hallName);
-    const branchId = this.extractNumericId(payload.branchName) ?? undefined;
-
-    if (!movieId || !hallId) {
-      return throwError(
-        () =>
-          new Error(
-            'Create showtime requires numeric movieId and hallId. Current form values are display labels.',
-          ),
-      );
-    }
-
     return this.api
       .post<
         AdminShowtimeDto,
-        { movieId: number; hallId: number; branchId?: number; showStartTime: string; price: number }
+        { movieId: number; hallId: number; branchId: number; showStartTime: string; price: number }
       >('/api/admin/showtimes', {
-        movieId,
-        hallId,
-        branchId,
-        showStartTime,
+        movieId: payload.movieId,
+        hallId: payload.hallId,
+        branchId: payload.branchId,
+        showStartTime: payload.showStartTime,
         price: payload.price,
       })
       .pipe(map((dto) => this.mapRow(dto)));
@@ -132,16 +123,6 @@ export class ShowtimesApiService {
     }
 
     return 'SCHEDULED';
-  }
-
-  private extractNumericId(value: string): number | null {
-    const match = value.match(/\d+/);
-    if (!match) {
-      return null;
-    }
-
-    const parsed = Number(match[0]);
-    return Number.isFinite(parsed) ? parsed : null;
   }
 
   private normalizePage(page?: number): number {

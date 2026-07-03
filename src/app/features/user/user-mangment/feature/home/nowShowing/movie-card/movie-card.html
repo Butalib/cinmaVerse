@@ -1,4 +1,4 @@
-<article class="card">
+<article class="card" (click)="openBooking()" role="button" tabindex="0" (keydown.enter)="openBooking()">
   <div class="card__poster">
     <img
       [src]="resolvePosterUrl(movie.moviePosterImageUrl)"

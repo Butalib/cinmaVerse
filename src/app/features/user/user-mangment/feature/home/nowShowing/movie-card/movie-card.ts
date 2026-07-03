@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { IMovie } from '../../../../../user-core/user-services/user-movie/movie-interface';
 import { API_BASE_URL } from '../../../../../../../core/config/api.config';
 
@@ -12,11 +13,16 @@ import { API_BASE_URL } from '../../../../../../../core/config/api.config';
 export class MovieCardComponent {
   @Input({ required: true }) movie!: IMovie;
 
-  // Returns an absolute URL so the poster image loads whether the API gives a full URL or a relative path.
+  private readonly router = inject(Router);
+
   resolvePosterUrl(posterUrl: string): string {
     if (posterUrl.startsWith('http://') || posterUrl.startsWith('https://')) {
       return posterUrl;
     }
     return `${API_BASE_URL}${posterUrl}`;
+  }
+
+  openBooking(): void {
+    this.router.navigate(['/movies', this.movie.movieId]);
   }
 }

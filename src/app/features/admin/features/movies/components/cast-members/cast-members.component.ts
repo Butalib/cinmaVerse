@@ -11,56 +11,58 @@ import { MovieMediaService } from '../../services/movie-media.service';
   template: `
     <div class="form-group field-full">
       <label>CAST MEMBERS <span class="field-api-hint">(castMembers)</span></label>
-      <div [formGroup]="castForm()" formArrayName="castMembers" class="cast-list">
-        @for (member of castMembers.controls; track $index) {
-          <div [formGroupName]="$index" class="cast-card">
-            <div class="cast-card-header">
-              <span class="cast-card-number">{{ $index + 1 }}</span>
-              <input class="form-control cast-input" formControlName="personName" type="text" placeholder="Person name" />
-              <input class="form-control cast-input" formControlName="characterName" type="text" placeholder="Character name" />
-              <button type="button" class="cast-remove-btn" (click)="removeMember($index)" aria-label="Remove cast member">
-                <span class="material-symbols-outlined">close</span>
-              </button>
-            </div>
-            <div class="cast-card-body">
-              <div class="cast-field">
-                <label class="cast-field-label">Role Type</label>
-                <select class="form-control form-control-sm" formControlName="roleType">
-                  <option value="Actor">Actor</option>
-                  <option value="Director">Director</option>
-                  <option value="Producer">Producer</option>
-                  <option value="Writer">Writer</option>
-                </select>
+      <div [formGroup]="castForm()">
+        <div formArrayName="castMembers" class="cast-list">
+          @for (member of castMembers.controls; track $index) {
+            <div [formGroupName]="$index" class="cast-card">
+              <div class="cast-card-header">
+                <span class="cast-card-number">{{ $index + 1 }}</span>
+                <input class="form-control cast-input" formControlName="personName" type="text" placeholder="Person name" />
+                <input class="form-control cast-input" formControlName="characterName" type="text" placeholder="Character name" />
+                <button type="button" class="cast-remove-btn" (click)="removeMember($index)" aria-label="Remove cast member">
+                  <span class="material-symbols-outlined">close</span>
+                </button>
               </div>
-              <label class="cast-lead-checkbox">
-                <input type="checkbox" formControlName="isLead" />
-                <span>Lead Role</span>
-              </label>
-              <div class="cast-image-upload">
-                @if (member.get('imageUrl')?.value) {
-                  <div class="cast-image-wrapper">
-                    <img [src]="member.get('imageUrl')?.value" alt="Cast photo" class="cast-image-preview" />
-                    <input type="file" accept="image/*" hidden #castImgEditInput
-                      (change)="onImageSelected($event, $index)" />
-                    <button type="button" class="cast-image-change" (click)="castImgEditInput.click()">
-                      <span class="material-symbols-outlined">edit</span>
-                    </button>
-                  </div>
-                } @else {
-                  <label class="cast-image-btn" [class.uploading]="uploadingIndex() === $index">
-                    <input type="file" accept="image/*" hidden
-                      (change)="onImageSelected($event, $index)"
-                      [disabled]="uploadingIndex() === $index" />
-                    <span class="material-symbols-outlined">
-                      {{ uploadingIndex() === $index ? 'hourglass_empty' : 'add_a_photo' }}
-                    </span>
-                    Photo
-                  </label>
-                }
+              <div class="cast-card-body">
+                <div class="cast-field">
+                  <label class="cast-field-label">Role Type</label>
+                  <select class="form-control form-control-sm" formControlName="roleType">
+                    <option value="Actor">Actor</option>
+                    <option value="Director">Director</option>
+                    <option value="Producer">Producer</option>
+                    <option value="Writer">Writer</option>
+                  </select>
+                </div>
+                <label class="cast-lead-checkbox">
+                  <input type="checkbox" formControlName="isLead" />
+                  <span>Lead Role</span>
+                </label>
+                <div class="cast-image-upload">
+                  @if (member.get('imageUrl')?.value) {
+                    <div class="cast-image-wrapper">
+                      <img [src]="member.get('imageUrl')?.value" alt="Cast photo" class="cast-image-preview" />
+                      <input type="file" accept="image/*" hidden #castImgEditInput
+                        (change)="onImageSelected($event, $index)" />
+                      <button type="button" class="cast-image-change" (click)="castImgEditInput.click()">
+                        <span class="material-symbols-outlined">edit</span>
+                      </button>
+                    </div>
+                  } @else {
+                    <label class="cast-image-btn" [class.uploading]="uploadingIndex() === $index">
+                      <input type="file" accept="image/*" hidden
+                        (change)="onImageSelected($event, $index)"
+                        [disabled]="uploadingIndex() === $index" />
+                      <span class="material-symbols-outlined">
+                        {{ uploadingIndex() === $index ? 'hourglass_empty' : 'add_a_photo' }}
+                      </span>
+                      Photo
+                    </label>
+                  }
+                </div>
               </div>
             </div>
-          </div>
-        }
+          }
+        </div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm add-cast-btn" (click)="addMember()">
         <span class="material-symbols-outlined">person_add</span>

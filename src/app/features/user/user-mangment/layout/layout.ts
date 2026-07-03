@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Feature } from '../feature/feature';
+
 
 
 

@@ -1,16 +1,9 @@
-/*
- * [REFACTOR] Design System v2 applied
- * Date: 2026-04-18
- * Rollback: search [OLD-SYSTEM] comments
- */
-
 :host {
   display: block;
   --kpi-card-radius: var(--radius-xl);
 }
 
 .kpi-card {
-  /* [OLD-SYSTEM] was: border: 1px solid var(--accent-border); box-shadow on hover used rgba(0,0,0,0.24) */
   border: none;
   border-radius: var(--kpi-card-radius);
   background-color: var(--surface-container);
@@ -19,7 +12,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-block-size: 0;
+  min-block-size: 160px;
   position: relative;
   overflow: hidden;
   transition:
@@ -39,7 +32,6 @@
 
 .kpi-card:hover {
   transform: translateY(-2px);
-  /* [OLD-SYSTEM] was: border-color / black-tinted shadow */
   background-color: var(--surface-container-high);
   box-shadow: var(--shadow-card);
 }
@@ -56,12 +48,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
+  inline-size: 48px;
+  block-size: 48px;
   border-radius: var(--radius-md);
   background: var(--primary-dim);
-  /* [OLD-SYSTEM] was: color: var(--primary, #22d3ee); multi-stop gradient */
   color: var(--primary);
+  flex-shrink: 0;
 }
 
 .kpi-card__icon {
@@ -93,12 +85,11 @@
 }
 
 .kpi-card__trend--up {
-  /* [OLD-SYSTEM] was: var(--primary) only */
   color: var(--status-active);
 }
 
 .kpi-card__trend--down {
-  color: var(--trend-down);
+  color: var(--status-danger);
 }
 
 .kpi-card__trend--neutral {
@@ -140,6 +131,7 @@
     padding-block: 18px;
     padding-inline: 16px;
     gap: 14px;
+    min-block-size: 140px;
   }
 
   .kpi-card__value {
@@ -156,11 +148,12 @@
     padding-block: 16px;
     padding-inline: 14px;
     gap: 12px;
+    min-block-size: 130px;
   }
 
   .kpi-card__icon-box {
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 44px;
+    block-size: 44px;
   }
 
   .kpi-card__title {

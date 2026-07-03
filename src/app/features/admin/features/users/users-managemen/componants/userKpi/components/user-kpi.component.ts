@@ -1,14 +1,14 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { KpiCardComponent } from '../../../../../../features/dashboard/components/kpi-card/kpi-card.component';
 import { UserKpiService } from '../services/user-kpi.service';
 
 @Component({
   selector: 'app-user-kpi',
   standalone: true,
-  imports: [CommonModule],
+  imports: [KpiCardComponent],
   templateUrl: './user-kpi.component.html',
   styleUrl: './user-kpi.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserKpiComponent {
   private readonly userKpiService = inject(UserKpiService);

@@ -1,7 +1,15 @@
 import { Injectable } from '@angular/core';
 import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 import { ApiClientService } from '../../../../../core/http/api-client.service';
-import { KpiData } from '../components/kpi-card/kpi-card.component';
+
+export interface KpiData {
+  title: string;
+  value: string;
+  icon: string;
+  subtitle?: string;
+  trend?: string;
+  trendType?: 'up' | 'down' | 'neutral';
+}
 
 export interface ChartSeriesData {
   labels: string[];
@@ -27,42 +35,34 @@ export class AdminDashboardService {
       totalRevenue: this.getTotalRevenue().pipe(catchError(() => of(0))),
       totalBookings: this.getTotalBookings().pipe(catchError(() => of(0))),
       activeUsers: this.getActiveUsers().pipe(catchError(() => of(0))),
-      occupancyRate: this.getOccupancyRate().pipe(catchError(() => of(0)))
+      occupancyRate: this.getOccupancyRate().pipe(catchError(() => of(0))),
     }).pipe(
       map(({ totalRevenue, totalBookings, activeUsers, occupancyRate }): KpiData[] => [
         {
           title: 'Total Revenue',
           value: this.formatCurrency(totalRevenue),
-          apiSource: 'Admin API · /api/admin/dashboard/total-revenue',
-          // trendValue: '0.0%',
-          // trendType: 'neutral' as const,
-          icon: 'payments'
+          icon: 'payments',
+          subtitle: 'Admin API · /api/admin/dashboard/total-revenue',
         },
         {
           title: 'Total Bookings',
           value: this.formatCount(totalBookings),
-          apiSource: 'Admin API · /api/admin/dashboard/total-bookings',
-          // trendValue: '0.0%',
-          // trendType: 'neutral' as const,
-          icon: 'confirmation_number'
+          icon: 'confirmation_number',
+          subtitle: 'Admin API · /api/admin/dashboard/total-bookings',
         },
         {
           title: 'Active Users',
           value: this.formatCount(activeUsers),
-          apiSource: 'Admin API · /api/admin/dashboard/active-users',
-          // trendValue: '0.0%',
-          // trendType: 'neutral' as const,
-          icon: 'group'
+          icon: 'group',
+          subtitle: 'Admin API · /api/admin/dashboard/active-users',
         },
         {
           title: 'Occupancy Rate',
           value: this.formatPercentage(occupancyRate),
-          apiSource: 'Admin API · /api/admin/dashboard/occupancy-rate',
-          // trendValue: '0.0%',
-          // trendType: 'neutral' as const,
-          icon: 'theaters'
-        }
-      ])
+          icon: 'chair',
+          subtitle: 'Admin API · /api/admin/dashboard/occupancy-rate',
+        },
+      ]),
     );
   }
 
@@ -102,7 +102,7 @@ export class AdminDashboardService {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     }).format(value);
   }
 
@@ -122,7 +122,7 @@ export class AdminDashboardService {
     const entries = Object.entries(response);
     return {
       labels: entries.map(([label]) => label),
-      data: entries.map(([, value]) => value)
+      data: entries.map(([, value]) => value),
     };
   }
 

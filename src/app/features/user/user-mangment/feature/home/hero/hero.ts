@@ -1,5 +1,6 @@
 import { AsyncPipe, NgStyle } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { API_BASE_URL } from '../../../../../../core/config/api.config';
 import { IMovie } from '../../../../user-core/user-services/user-movie/movie-interface';
@@ -15,6 +16,7 @@ import { MoviesService } from '../../../../user-core/user-services/user-movie/us
 export class HeroBannerComponent {
 
   private readonly moviesService = inject(MoviesService);
+  private readonly router = inject(Router);
 
   readonly movie$ = this.moviesService.getMovies().pipe(
     map((movies) => {
@@ -23,8 +25,8 @@ export class HeroBannerComponent {
       }
 
       return {
-        ...movies[0],
-        moviePosterImageUrl: this.resolvePosterUrl(movies[0].moviePosterImageUrl)
+        ...movies[4],
+        moviePosterImageUrl: this.resolvePosterUrl(movies[4].moviePosterImageUrl)
       } satisfies IMovie;
     }),
     catchError((error) => {
@@ -45,5 +47,9 @@ export class HeroBannerComponent {
     }
 
     return `${API_BASE_URL}${posterUrl}`;
+  }
+
+  navigateToBooking(movieId: number): void {
+    this.router.navigate(['/movies', movieId]);
   }
 }

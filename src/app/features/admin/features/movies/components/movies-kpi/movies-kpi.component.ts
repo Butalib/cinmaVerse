@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { KpiCardComponent } from '../../../../features/dashboard/components/kpi-card/kpi-card.component';
 
 @Component({
   selector: 'app-movies-kpi',
   standalone: true,
+  imports: [KpiCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './movies-kpi.component.html',
   styleUrl: './movies-kpi.component.scss',

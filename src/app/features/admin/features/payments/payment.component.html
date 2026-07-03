@@ -1,36 +1,9 @@
 <section class="payments-page">
   <section class="payments-stats-grid" aria-label="Payments overview">
-    <article class="payments-stats-card">
-      <div class="payments-stats-card__top">
-        <p class="payments-stats-card__title">Total Payments</p>
-        <span class="payments-stats-card__icon-box material-symbols-outlined" aria-hidden="true">receipt_long</span>
-      </div>
-      <strong class="payments-stats-card__value">{{ stats().total }}</strong>
-    </article>
-
-    <article class="payments-stats-card">
-      <div class="payments-stats-card__top">
-        <p class="payments-stats-card__title">Completed</p>
-        <span class="payments-stats-card__icon-box material-symbols-outlined" aria-hidden="true">check_circle</span>
-      </div>
-      <strong class="payments-stats-card__value">{{ stats().completed }}</strong>
-    </article>
-
-    <article class="payments-stats-card">
-      <div class="payments-stats-card__top">
-        <p class="payments-stats-card__title">Pending</p>
-        <span class="payments-stats-card__icon-box material-symbols-outlined" aria-hidden="true">pending</span>
-      </div>
-      <strong class="payments-stats-card__value">{{ stats().pending }}</strong>
-    </article>
-
-    <article class="payments-stats-card">
-      <div class="payments-stats-card__top">
-        <p class="payments-stats-card__title">Revenue</p>
-        <span class="payments-stats-card__icon-box material-symbols-outlined" aria-hidden="true">payments</span>
-      </div>
-      <strong class="payments-stats-card__value">{{ stats().revenue }}</strong>
-    </article>
+    <app-kpi-card icon="receipt_long" title="Total Payments" [value]="stats().total.toString()" />
+    <app-kpi-card icon="check_circle" title="Completed" [value]="stats().completed.toString()" />
+    <app-kpi-card icon="pending" title="Pending" [value]="stats().pending.toString()" />
+    <app-kpi-card icon="payments" title="Revenue" [value]="stats().revenue" />
   </section>
 
   <div class="payments-toolbar">

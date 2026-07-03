@@ -24,12 +24,12 @@ import { CastMembersComponent } from '../cast-members/cast-members.component';
 
         <div class="poster-col">
           <app-poster-upload
-            [posterUrl]="posterUrl()"
+            [posterUrl]="movieForm().get('moviePoster')?.value"
             (posterUrlChange)="onPosterUploaded($event)">
           </app-poster-upload>
 
           <app-gallery-upload
-            [imageUrls]="imageUrls()"
+            [imageUrls]="movieForm().get('imageUrls')?.value ?? []"
             (imageUrlsChange)="onGalleryUploaded($event)">
           </app-gallery-upload>
         </div>
@@ -118,7 +118,55 @@ import { CastMembersComponent } from '../cast-members/cast-members.component';
     </form>
   `,
   styles: [`
+    .add-movie-modal-body {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      padding: 0 28px 8px;
+      max-height: calc(90vh - 180px);
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .add-movie-modal-body::-webkit-scrollbar { width: 4px; }
+    .add-movie-modal-body::-webkit-scrollbar-track { background: transparent; }
+    .add-movie-modal-body::-webkit-scrollbar-thumb {
+      background: var(--surface-container-high);
+      border-radius: 2px;
+    }
+    .poster-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .fields-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-content: start;
+      padding-bottom: 8px;
+    }
     .field-full { grid-column: 1 / -1; }
+    @media (max-width: 768px) {
+      .add-movie-modal-body {
+        grid-template-columns: 1fr;
+        padding: 0 20px 8px;
+        gap: 20px;
+      }
+      .poster-col {
+        flex-direction: row;
+        align-items: stretch;
+      }
+    }
+    @media (max-width: 480px) {
+      .add-movie-modal-body {
+        padding: 0 16px 8px;
+        gap: 16px;
+        max-height: calc(100vh - 200px);
+      }
+      .poster-col { flex-direction: column; }
+      .fields-col { grid-template-columns: 1fr; gap: 12px; }
+      .field-full { grid-column: 1; }
+    }
   `],
 })
 export class MovieFormComponent {

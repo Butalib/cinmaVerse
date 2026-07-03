@@ -25,6 +25,7 @@ import {
   BranchUpsertPayload,
   HallUpsertPayload,
 } from '../../services/branches.service';
+import { KpiCardComponent } from '../../../../features/dashboard/components/kpi-card/kpi-card.component';
 
 export type BranchStatus = 'ACTIVE' | 'MAINTENANCE';
 
@@ -59,6 +60,7 @@ export interface HallRow {
     AddHallModalComponent,
     EditHallModalComponent,
     ViewHallModalComponent,
+    KpiCardComponent,
   ],
   templateUrl: './branches-management.component.html',
   styleUrl: './branches-management.component.scss',
@@ -358,7 +360,7 @@ export class BranchesManagementComponent {
       return;
     }
 
-    this.branchesService.getHalls({ branchId: numericId, page: 1, pageSize: 200 }).subscribe({
+    this.branchesService.getHalls({ branchId: numericId, page: 1, pageSize: 100 }).subscribe({
       next: (response) => {
         const branchName = this.selectedBranch()?.name;
         const halls = (response.items ?? response.data ?? response.results ?? [])

@@ -2,53 +2,10 @@
 
     <!-- ── KPI Cards ── -->
     <div class="kpi-grid">
-        <article class="kpi-card">
-            <div class="kpi-card__top">
-                <div class="kpi-card__icon-box" aria-hidden="true">
-                    <span class="material-symbols-outlined kpi-card__icon">apartment</span>
-                </div>
-            </div>
-            <p class="kpi-card__value">{{ totalBranches() }}</p>
-            <div class="kpi-card__bottom">
-                <p class="kpi-card__title">TOTAL BRANCHES</p>
-            </div>
-        </article>
-
-        <article class="kpi-card">
-            <div class="kpi-card__top">
-                <div class="kpi-card__icon-box" aria-hidden="true">
-                    <span class="material-symbols-outlined kpi-card__icon">meeting_room</span>
-                </div>
-            </div>
-            <p class="kpi-card__value">{{ totalHalls() }}</p>
-            <div class="kpi-card__bottom">
-                <p class="kpi-card__title">TOTAL HALLS</p>
-            </div>
-        </article>
-
-        <article class="kpi-card">
-            <div class="kpi-card__top">
-                <div class="kpi-card__icon-box" aria-hidden="true">
-                    <span class="material-symbols-outlined kpi-card__icon">theaters</span>
-                </div>
-            </div>
-            <p class="kpi-card__value">{{ totalShowtimes() }}</p>
-            <div class="kpi-card__bottom">
-                <p class="kpi-card__title">TOTAL SHOWTIMES</p>
-            </div>
-        </article>
-
-        <article class="kpi-card">
-            <div class="kpi-card__top">
-                <div class="kpi-card__icon-box" aria-hidden="true">
-                    <span class="material-symbols-outlined kpi-card__icon">groups</span>
-                </div>
-            </div>
-            <p class="kpi-card__value">{{ totalCapacity() }}</p>
-            <div class="kpi-card__bottom">
-                <p class="kpi-card__title">TOTAL CAPACITY</p>
-            </div>
-        </article>
+        <app-kpi-card icon="apartment" title="TOTAL BRANCHES" [value]="totalBranches().toString()" />
+        <app-kpi-card icon="meeting_room" title="TOTAL HALLS" [value]="totalHalls().toString()" />
+        <app-kpi-card icon="theaters" title="TOTAL SHOWTIMES" [value]="totalShowtimes()" />
+        <app-kpi-card icon="groups" title="TOTAL CAPACITY" [value]="totalCapacity()" />
     </div>
 
     <!-- ── Toolbar ── -->

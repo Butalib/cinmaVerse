@@ -29,53 +29,10 @@
 
   <!-- ── KPI Cards ─────────────────────────────────── -->
   <section class="tickets-kpi-grid" aria-label="Ticket Statistics">
-    <article class="tickets-kpi-card">
-      <div class="tickets-kpi-card__top">
-        <div class="tickets-kpi-card__icon-box" aria-hidden="true">
-          <span class="material-symbols-outlined tickets-kpi-card__icon">local_activity</span>
-        </div>
-      </div>
-      <p class="tickets-kpi-card__value">{{ kpiTotalTickets() }}</p>
-      <div class="tickets-kpi-card__bottom">
-        <p class="tickets-kpi-card__title">TOTAL TICKETS</p>
-      </div>
-    </article>
-
-    <article class="tickets-kpi-card tickets-kpi-card--active">
-      <div class="tickets-kpi-card__top">
-        <div class="tickets-kpi-card__icon-box" aria-hidden="true">
-          <span class="material-symbols-outlined tickets-kpi-card__icon">bolt</span>
-        </div>
-      </div>
-      <p class="tickets-kpi-card__value">{{ kpiActiveTickets() }}</p>
-      <div class="tickets-kpi-card__bottom">
-        <p class="tickets-kpi-card__title">ACTIVE TICKETS</p>
-      </div>
-    </article>
-
-    <article class="tickets-kpi-card tickets-kpi-card--used">
-      <div class="tickets-kpi-card__top">
-        <div class="tickets-kpi-card__icon-box" aria-hidden="true">
-          <span class="material-symbols-outlined tickets-kpi-card__icon">check_circle</span>
-        </div>
-      </div>
-      <p class="tickets-kpi-card__value">{{ kpiUsedTickets() }}</p>
-      <div class="tickets-kpi-card__bottom">
-        <p class="tickets-kpi-card__title">USED TICKETS</p>
-      </div>
-    </article>
-
-    <article class="tickets-kpi-card tickets-kpi-card--revenue">
-      <div class="tickets-kpi-card__top">
-        <div class="tickets-kpi-card__icon-box" aria-hidden="true">
-          <span class="material-symbols-outlined tickets-kpi-card__icon">payments</span>
-        </div>
-      </div>
-      <p class="tickets-kpi-card__value">{{ kpiTotalRevenue() }}</p>
-      <div class="tickets-kpi-card__bottom">
-        <p class="tickets-kpi-card__title">TOTAL REVENUE</p>
-      </div>
-    </article>
+    <app-kpi-card icon="local_activity" title="TOTAL TICKETS" [value]="kpiTotalTickets()" />
+    <app-kpi-card icon="bolt" title="ACTIVE TICKETS" [value]="kpiActiveTickets()" />
+    <app-kpi-card icon="check_circle" title="USED TICKETS" [value]="kpiUsedTickets()" />
+    <app-kpi-card icon="payments" title="TOTAL REVENUE" [value]="kpiTotalRevenue()" />
   </section>
 
   <!-- ── Search Toolbar ────────────────────────────── -->

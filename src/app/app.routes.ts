@@ -3,15 +3,10 @@ import { authGuard } from './core/auth/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
-  {
-    path: 'user',
-    canActivate: [authGuard, roleGuard(['User', 'RegularUser'])],
-    loadChildren: () =>
-      import('./features/user/user-mangment/user-mangment-module').then(
-        (m) => m.UserMangmentModule,
-      ),
-  },
+  // Redirect root to login
   { path: '', pathMatch: 'full', redirectTo: 'login' },
+
+  // Auth pages (no shell - no Header/Footer)
   {
     path: 'login',
     loadComponent: () => import('./features/auth/pages/login/login.page').then((m) => m.LoginPage),
@@ -36,15 +31,105 @@ export const routes: Routes = [
     redirectTo: 'register',
     pathMatch: 'full',
   },
+
+  // User feature pages - all render inside AppShell (Header + Footer)
   {
-    path: 'movies',
+    path: '',
     canActivate: [authGuard, roleGuard(['User', 'RegularUser'])],
     loadComponent: () =>
-      import('./features/user/user-mangment/feature/home/home').then((m) => m.Home),
+      import('./layout/app-shell/app-shell.component').then((m) => m.AppShellComponent),
+    children: [
+      { path: '', redirectTo: 'user/dashboard', pathMatch: 'full' },
+      // Legacy /user/* routes (for backward compatibility)
+      {
+        path: 'user',
+        children: [
+          { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+          {
+            path: 'dashboard',
+            loadComponent: () =>
+              import('./features/user/user-mangment/feature/home/home').then((m) => m.Home),
+          },
+          {
+            path: 'home',
+            redirectTo: 'dashboard',
+            pathMatch: 'full',
+          },
+        ],
+      },
+      // Movies listing page
+      {
+        path: 'movies',
+        loadComponent: () =>
+          import('./features/user/user-mangment/feature/home/nowShowing/now-showing/now-showing').then(
+            (m) => m.NowShowingComponent,
+          ),
+      },
+      // Movie detail page (with showtime selection)
+      {
+        path: 'movies/:id',
+        loadComponent: () =>
+          import('./features/user/user-mangment/feature/movie-detail/movie-detail-page').then(
+            (m) => m.MovieDetailPage,
+          ),
+      },
+      {
+        path: 'my-bookings',
+        loadComponent: () =>
+          import('./features/user/user-mangment/feature/bookings/pages/bookings-list/bookings-list.page').then(
+            (m) => m.BookingsListPage,
+          ),
+      },
+      {
+        path: 'my-bookings/:bookingId',
+        loadComponent: () =>
+          import('./features/user/user-mangment/feature/bookings/pages/booking-details/booking-details.page').then(
+            (m) => m.BookingDetailsPage,
+          ),
+      },
+      {
+        path: 'my-bookings/:bookingId/ticket/:ticketId',
+        loadComponent: () =>
+          import('./features/user/user-mangment/feature/bookings/pages/ticket-view/ticket-view.page').then(
+            (m) => m.TicketViewPage,
+          ),
+      },
+      {
+        path: 'movie-booking/:id',
+        children: [
+          { path: '', redirectTo: 'seat-selection', pathMatch: 'full' },
+          {
+            path: 'seat-selection',
+            loadComponent: () =>
+              import('./features/user/user-mangment/feature/movie-booking/pages/seat-selection/seat-selection.page').then(
+                (m) => m.SeatSelectionPage,
+              ),
+          },
+          {
+            path: 'payment',
+            loadComponent: () =>
+              import('./features/user/user-mangment/feature/movie-booking/pages/payment/payment.page').then(
+                (m) => m.PaymentPage,
+              ),
+          },
+          {
+            path: 'success',
+            loadComponent: () =>
+              import('./features/user/user-mangment/feature/movie-booking/pages/success/success.page').then(
+                (m) => m.BookingSuccessPage,
+              ),
+          },
+        ],
+      },
+    ],
   },
+
+  // Admin routes - have their own admin shell (different UI)
   {
     path: 'admin',
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
+
+  // Wildcard redirect
   { path: '**', redirectTo: 'login' },
 ];

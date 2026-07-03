@@ -24,24 +24,35 @@ export class AuthService {
   );
 
   constructor() {
+    console.log('[AuthService] Constructor - checking for existing token');
     const token = this.tokenService.getToken();
+    console.log('[AuthService] Token exists:', !!token);
     if (token) {
+      console.log('[AuthService] Restoring user from token');
+      const userFromToken = this.userFromToken(token);
+      console.log('[AuthService] User from token:', userFromToken);
       this.authState.setAuthenticated(true);
-      this.authState.setCurrentUser(this.userFromToken(token));
+      this.authState.setCurrentUser(userFromToken);
+      console.log('[AuthService] Restored currentUserValue:', this.authState.currentUserValue);
     }
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${API_BASE_URL}/api/auth/login`, request).pipe(
       tap((response) => {
+        console.log('[AuthService] Login Response:', response);
         const token = this.getResponseToken(response);
 
         if (token) {
+          console.log('[AuthService] Saving Token');
           this.tokenService.saveToken(token);
           this.authState.setAuthenticated(true);
-          this.authState.setCurrentUser(
-            response.user ?? this.userFromToken(token) ?? this.userFromResponse(response),
-          );
+          
+          const user = response.user ?? this.userFromToken(token) ?? this.userFromResponse(response);
+          console.log('[AuthService] Setting Current User:', user);
+          this.authState.setCurrentUser(user);
+          
+          console.log('[AuthService] Current User Subject Value:', this.authState.currentUserValue);
         }
       }),
     );
@@ -126,15 +137,22 @@ export class AuthService {
     }
 
     return {
-      id: readStringClaim(payload, 'sub') ?? readStringClaim(payload, 'nameid') ?? undefined,
-      email: readStringClaim(payload, 'email') ?? undefined,
+      id: readStringClaim(payload, 'sub') ?? 
+          readStringClaim(payload, 'nameid') ??
+          readStringClaim(payload, 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier') ?? 
+          undefined,
+      email: readStringClaim(payload, 'email') ?? 
+             readStringClaim(payload, 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress') ?? 
+             undefined,
       firstName:
         readStringClaim(payload, 'firstName') ??
         readStringClaim(payload, 'given_name') ??
+        readStringClaim(payload, 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname') ??
         undefined,
       lastName:
         readStringClaim(payload, 'lastName') ??
         readStringClaim(payload, 'family_name') ??
+        readStringClaim(payload, 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname') ??
         undefined,
       role: extractRoleFromPayload(payload) ?? undefined,
     };
