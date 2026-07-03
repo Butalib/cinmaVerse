@@ -100,7 +100,7 @@
 
   &.active-nav-item {
     color: var(--primary);
-    border-inline-start-color: var(--primary-container);
+    // border-inline-start-color: var(--primary-container);
     /* [OLD-SYSTEM] was: rgba(34, 211, 238, 0.08) gradient */
     background: linear-gradient(to inline-end, var(--primary-dim) 0%, transparent 100%);
     box-shadow: inset 3px 0 0 var(--primary-container);
@@ -207,7 +207,7 @@
     white-space: normal;
 
     &.active-nav-item {
-      border-inline-start-color: var(--primary-container);
+      // border-inline-start-color: var(--primary-container);
       background: linear-gradient(to inline-end, var(--primary-dim) 0%, transparent 100%);
     }
 
