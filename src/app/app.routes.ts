@@ -31,6 +31,32 @@ export const routes: Routes = [
     redirectTo: 'register',
     pathMatch: 'full',
   },
+  {
+    path: 'auth/forgot-password',
+    loadComponent: () =>
+      import('./features/auth/pages/forgot-password/forgot-password.page').then(
+        (m) => m.ForgotPasswordPage,
+      ),
+  },
+  {
+    path: 'auth/reset-password',
+    loadComponent: () =>
+      import('./features/auth/pages/reset-password/reset-password.page').then(
+        (m) => m.ResetPasswordPage,
+      ),
+  },
+  {
+    path: 'auth/verify-email',
+    loadComponent: () =>
+      import('./features/auth/pages/verify-email/verify-email.page').then((m) => m.VerifyEmailPage),
+  },
+  {
+    path: 'auth/resend-verification',
+    loadComponent: () =>
+      import('./features/auth/pages/resend-verification/resend-verification.page').then(
+        (m) => m.ResendVerificationPage,
+      ),
+  },
 
   // User feature pages - all render inside AppShell (Header + Footer)
   {
@@ -54,6 +80,27 @@ export const routes: Routes = [
             path: 'home',
             redirectTo: 'dashboard',
             pathMatch: 'full',
+          },
+          {
+            path: 'profile',
+            loadComponent: () =>
+              import('./features/user/pages/profile/profile.component').then(
+                (m) => m.ProfileComponent,
+              ),
+          },
+          {
+            path: 'edit-profile',
+            loadComponent: () =>
+              import('./features/user/pages/edit-profile/edit-profile.component').then(
+                (m) => m.EditProfileComponent,
+              ),
+          },
+          {
+            path: 'change-password',
+            loadComponent: () =>
+              import('./features/user/pages/change-password/change-password.component').then(
+                (m) => m.ChangePasswordComponent,
+              ),
           },
         ],
       },

@@ -48,3 +48,7 @@ export interface CreateBookingRequest {
   movieShowTimeId: number;
   seatIds: number[];
 }
+
+export interface CreateBookingResponse {
+  bookingId: number;
+}

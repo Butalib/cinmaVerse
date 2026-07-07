@@ -1,14 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, map, of, tap } from 'rxjs';
+import { Observable, catchError, finalize, map, of, tap } from 'rxjs';
 import { API_BASE_URL } from '../../config/api.config';
+import { ApiClientService } from '../../http/api-client.service';
 import { CurrentUser } from '../auth.models';
 import { AuthResponse, AuthUser } from '../models/auth-response';
 import { LoginRequest } from '../models/login-request';
 import { RegisterRequest } from '../models/register-request';
+import { LogoutRequest } from '../models/logout-request';
 import { decodeJwtPayload, extractRoleFromPayload, readStringClaim } from '../utils/jwt.util';
 import { AuthStateService } from './auth-state.service';
 import { TokenService } from './token.service';
+import { TokenStoreService } from '../token-store.service';
 
 const ADMIN_ROLES = ['admin', 'administrator', 'superadmin'];
 const USER_ROLES = ['user', 'regularuser'];
@@ -16,43 +19,34 @@ const USER_ROLES = ['user', 'regularuser'];
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly apiClient = inject(ApiClientService);
   private readonly tokenService = inject(TokenService);
+  private readonly tokenStore = inject(TokenStoreService);
   private readonly authState = inject(AuthStateService);
 
-  readonly currentUser$ = this.authState.currentUser$.pipe(
-    map((user) => this.toCurrentUser(user)),
-  );
+  readonly currentUser$ = this.authState.currentUser$.pipe(map((user) => this.toCurrentUser(user)));
 
   constructor() {
-    console.log('[AuthService] Constructor - checking for existing token');
     const token = this.tokenService.getToken();
-    console.log('[AuthService] Token exists:', !!token);
     if (token) {
-      console.log('[AuthService] Restoring user from token');
       const userFromToken = this.userFromToken(token);
-      console.log('[AuthService] User from token:', userFromToken);
       this.authState.setAuthenticated(true);
       this.authState.setCurrentUser(userFromToken);
-      console.log('[AuthService] Restored currentUserValue:', this.authState.currentUserValue);
     }
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${API_BASE_URL}/api/auth/login`, request).pipe(
       tap((response) => {
-        console.log('[AuthService] Login Response:', response);
         const token = this.getResponseToken(response);
 
         if (token) {
-          console.log('[AuthService] Saving Token');
           this.tokenService.saveToken(token);
           this.authState.setAuthenticated(true);
-          
-          const user = response.user ?? this.userFromToken(token) ?? this.userFromResponse(response);
-          console.log('[AuthService] Setting Current User:', user);
+
+          const user =
+            response.user ?? this.userFromToken(token) ?? this.userFromResponse(response);
           this.authState.setCurrentUser(user);
-          
-          console.log('[AuthService] Current User Subject Value:', this.authState.currentUserValue);
         }
       }),
     );
@@ -62,9 +56,16 @@ export class AuthService {
     return this.http.post<AuthResponse>(`${API_BASE_URL}/api/auth/register`, request);
   }
 
-  logout(): void {
-    this.tokenService.removeToken();
-    this.authState.clear();
+  logout(): Observable<void> {
+    const request: LogoutRequest = {
+      refreshToken: this.tokenStore.getRefreshToken() ?? '',
+      email: this.authState.currentUserValue?.email ?? '',
+    };
+
+    return this.apiClient.post<void, LogoutRequest>('/api/auth/logout', request).pipe(
+      catchError(() => of(void 0)),
+      finalize(() => this.clearSession()),
+    );
   }
 
   isAuthenticated(): boolean {
@@ -130,6 +131,11 @@ export class AuthService {
     };
   }
 
+  private clearSession(): void {
+    this.tokenStore.clear();
+    this.authState.clear();
+  }
+
   private userFromToken(token: string): AuthUser | null {
     const payload = decodeJwtPayload(token);
     if (!payload) {
@@ -137,17 +143,28 @@ export class AuthService {
     }
 
     return {
-      id: readStringClaim(payload, 'sub') ?? 
-          readStringClaim(payload, 'nameid') ??
-          readStringClaim(payload, 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier') ?? 
-          undefined,
-      email: readStringClaim(payload, 'email') ?? 
-             readStringClaim(payload, 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress') ?? 
-             undefined,
+      id:
+        readStringClaim(payload, 'sub') ??
+        readStringClaim(payload, 'nameid') ??
+        readStringClaim(
+          payload,
+          'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier',
+        ) ??
+        undefined,
+      email:
+        readStringClaim(payload, 'email') ??
+        readStringClaim(
+          payload,
+          'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress',
+        ) ??
+        undefined,
       firstName:
         readStringClaim(payload, 'firstName') ??
         readStringClaim(payload, 'given_name') ??
-        readStringClaim(payload, 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname') ??
+        readStringClaim(
+          payload,
+          'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname',
+        ) ??
         undefined,
       lastName:
         readStringClaim(payload, 'lastName') ??

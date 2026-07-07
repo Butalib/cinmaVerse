@@ -8,10 +8,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     <button
       type="button"
       class="continue-btn"
-      [class.continue-btn--disabled]="disabled()"
-      [disabled]="disabled()"
-      (click)="continueClick.emit()">
-      <span class="continue-btn__text">Continue</span>
+      [class.continue-btn--disabled]="disabled() || loading()"
+      [disabled]="disabled() || loading()"
+      (click)="continueClick.emit()"
+    >
+      <span class="continue-btn__text">{{ loading() ? 'Processing...' : 'Continue' }}</span>
       <span class="material-symbols-outlined continue-btn__icon">arrow_forward</span>
     </button>
   `,
@@ -60,5 +61,6 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 })
 export class ContinueButtonComponent {
   readonly disabled = input(false);
+  readonly loading = input(false);
   readonly continueClick = output<void>();
 }

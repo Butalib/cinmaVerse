@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -19,7 +19,10 @@ export class LoginPage {
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly errorCode = signal<string | null>(null);
   readonly showPassword = signal(false);
+
+  readonly canResendVerification = computed(() => this.isEmailNotConfirmedCode(this.errorCode()));
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -28,6 +31,7 @@ export class LoginPage {
 
   submit(): void {
     this.errorMessage.set(null);
+    this.errorCode.set(null);
     this.form.markAllAsTouched();
 
     if (this.form.invalid || this.isLoading()) {
@@ -48,8 +52,11 @@ export class LoginPage {
 
           void this.router.navigateByUrl(destination);
         },
-        error: (error: unknown) =>
-          this.errorMessage.set(this.getErrorMessage(error, 'Invalid email or password')),
+        error: (error: unknown) => {
+          const details = this.getErrorDetails(error, 'Invalid email or password');
+          this.errorMessage.set(details.message);
+          this.errorCode.set(details.code);
+        },
       });
   }
 
@@ -62,34 +69,65 @@ export class LoginPage {
     return control.hasError(errorName) && (control.dirty || control.touched);
   }
 
-  private getErrorMessage(error: unknown, fallback: string): string {
+  private getErrorDetails(
+    error: unknown,
+    fallback: string,
+  ): { message: string; code: string | null } {
     if (!(error instanceof HttpErrorResponse)) {
-      return fallback;
+      return { message: fallback, code: null };
     }
 
-    const apiError: unknown = (error as HttpErrorResponse).error;
+    const apiError: unknown = error.error;
     if (typeof apiError === 'string') {
-      return apiError;
+      return { message: apiError, code: null };
     }
 
     if (this.isRecord(apiError)) {
-      const message = apiError['message'] ?? apiError['error'] ?? apiError['title'];
-      if (typeof message === 'string') {
-        return message;
+      const code = this.readString(apiError, 'code') ?? this.readString(apiError, 'errorCode');
+      const message =
+        this.readString(apiError, 'message') ??
+        this.readString(apiError, 'error') ??
+        this.readString(apiError, 'detail') ??
+        this.readString(apiError, 'title');
+
+      if (message) {
+        return { message, code };
       }
 
       const errors = apiError['errors'];
       if (this.isRecord(errors)) {
         const firstError = Object.values(errors)
-          .flat()
-          .find((value) => typeof value === 'string');
+          .flatMap((value) => (Array.isArray(value) ? value : [value]))
+          .find((value) => typeof value === 'string' && value.trim());
+
         if (typeof firstError === 'string') {
-          return firstError;
+          return { message: firstError, code };
         }
       }
+
+      return { message: fallback, code };
     }
 
-    return fallback;
+    return { message: fallback, code: null };
+  }
+
+  private isEmailNotConfirmedCode(code: string | null): boolean {
+    if (!code) {
+      return false;
+    }
+
+    const normalized = code.toLowerCase();
+    return normalized.includes('email') && normalized.includes('confirm');
+  }
+
+  private readString(record: Record<string, unknown>, key: string): string | null {
+    const value = record[key];
+    if (typeof value !== 'string') {
+      return null;
+    }
+
+    const trimmed = value.trim();
+    return trimmed ? trimmed : null;
   }
 
   private isRecord(value: unknown): value is Record<string, unknown> {

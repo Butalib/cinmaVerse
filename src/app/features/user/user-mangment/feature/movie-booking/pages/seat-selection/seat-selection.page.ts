@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs/operators';
 
 import { BookingStateService } from '../../state/booking-state.service';
 import { SeatSelectionService } from '../../services/seat-selection.service';
@@ -19,6 +20,7 @@ import {
   HallSeatsResponse,
   MovieInfo,
   ShowtimeInfo,
+  CreateBookingResponse,
 } from '../../interfaces/seat.interface';
 import { ScreenHeaderComponent } from '../../components/screen-header/screen-header.component';
 import { SeatLegendComponent } from '../../components/seat-legend/seat-legend.component';
@@ -45,7 +47,9 @@ import { ContinueButtonComponent } from '../../components/continue-button/contin
       <header class="page__header">
         <h1 class="page__title">Seat Selection</h1>
         @if (showtimeInfo(); as st) {
-          <p class="page__subtitle">{{ st.branchName }} &middot; Hall {{ st.hallNumber }} &middot; {{ st.hallType }}</p>
+          <p class="page__subtitle">
+            {{ st.branchName }} &middot; Hall {{ st.hallNumber }} &middot; {{ st.hallType }}
+          </p>
         }
       </header>
 
@@ -75,7 +79,8 @@ import { ContinueButtonComponent } from '../../components/continue-button/contin
                 [availableSeats]="hall.availableSeats"
                 [reservedSeats]="hall.reservedSeats"
                 [selectedSeats]="selectedSeats()"
-                (seatSelected)="onSeatToggle($event)" />
+                (seatSelected)="onSeatToggle($event)"
+              />
             </div>
           </div>
 
@@ -88,11 +93,14 @@ import { ContinueButtonComponent } from '../../components/continue-button/contin
               <app-booking-summary
                 [selectedSeats]="selectedSeats()"
                 [ticketPrice]="ticketPrice()"
-                [showtime]="showtimeInfo()" />
+                [showtime]="showtimeInfo()"
+              />
 
               <app-continue-button
-                [disabled]="selectedSeats().length === 0"
-                (continueClick)="onContinue()" />
+                [disabled]="selectedSeats().length === 0 || isSubmitting()"
+                [loading]="isSubmitting()"
+                (continueClick)="onContinue()"
+              />
             </div>
           </div>
         </div>
@@ -177,8 +185,12 @@ import { ContinueButtonComponent } from '../../components/continue-button/contin
       }
 
       @keyframes spin {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
       }
 
       .page__loading p,
@@ -236,6 +248,7 @@ export class SeatSelectionPage implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly selectedSeats = signal<Seat[]>([]);
+  readonly isSubmitting = signal(false);
 
   readonly movieInfo = this.bookingState.movie;
   readonly showtimeInfo = this.bookingState.selectedShowtime;
@@ -286,10 +299,14 @@ export class SeatSelectionPage implements OnInit {
   }
 
   onContinue(): void {
+    if (this.isSubmitting()) {
+      return;
+    }
+
     console.log('[SeatSelectionPage] onContinue() called');
     console.log('[SeatSelectionPage] selectedSeats:', this.selectedSeats());
     console.log('[SeatSelectionPage] selectedSeats.length:', this.selectedSeats().length);
-    
+
     const seats = this.selectedSeats();
     if (seats.length === 0) {
       console.log('[SeatSelectionPage] No seats selected, returning early');
@@ -305,8 +322,11 @@ export class SeatSelectionPage implements OnInit {
 
     console.log('[SeatSelectionPage] Checking auth state...');
     console.log('[SeatSelectionPage] authState.currentUserValue:', this.authState.currentUserValue);
-    console.log('[SeatSelectionPage] authState.isAuthenticatedValue:', this.authState.isAuthenticatedValue);
-    
+    console.log(
+      '[SeatSelectionPage] authState.isAuthenticatedValue:',
+      this.authState.isAuthenticatedValue,
+    );
+
     const currentUser = this.authState.currentUserValue;
     if (!currentUser?.id) {
       console.log('[SeatSelectionPage] FAILED: currentUser is null or has no id');
@@ -324,10 +344,13 @@ export class SeatSelectionPage implements OnInit {
     this.bookingState.setSelectedSeats(seats);
     this.bookingState.setTicketPrice(this.ticketPrice());
 
+    this.isSubmitting.set(true);
+
     this.bookingService
       .createBooking({ userId, movieShowTimeId: showtime.movieShowTimeId, seatIds })
+      .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
-        next: (response: any) => {
+        next: (response: CreateBookingResponse) => {
           this.bookingState.setBookingId(response.bookingId);
           this.bookingState.setUserId(userId);
 

@@ -47,7 +47,9 @@
   border: 1px solid rgba(180, 210, 235, 0.08);
   border-radius: 24px;
   background: rgba(12, 18, 26, 0.78);
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(138, 235, 255, 0.03);
+  box-shadow:
+    0 12px 48px rgba(0, 0, 0, 0.4),
+    0 1px 4px rgba(138, 235, 255, 0.03);
   backdrop-filter: blur(24px);
   animation: cardIn 420ms ease-out both;
 }
@@ -116,6 +118,17 @@ h1 {
   background: rgba(120, 18, 34, 0.15);
 }
 
+.alert--info {
+  margin-bottom: 0;
+  border-color: rgba(138, 235, 255, 0.18);
+  color: rgba(210, 238, 255, 0.85);
+  background: rgba(20, 65, 95, 0.25);
+}
+
+.alert--info a {
+  text-decoration: underline;
+}
+
 .auth-form {
   display: grid;
   gap: 14px;
@@ -140,7 +153,9 @@ h1 {
   border: 1px solid rgba(180, 210, 235, 0.08);
   border-radius: 12px;
   background: rgba(6, 12, 20, 0.5);
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .input-shell:focus-within {
@@ -216,7 +231,9 @@ small {
   letter-spacing: 0.02em;
   background: linear-gradient(135deg, rgba(0, 180, 255, 0.35), rgba(0, 120, 210, 0.25));
   cursor: pointer;
-  transition: background 200ms ease, box-shadow 200ms ease;
+  transition:
+    background 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .primary-action:hover:not(:disabled) {
@@ -234,6 +251,11 @@ small {
   color: rgba(200, 215, 230, 0.45);
   font-size: 0.82rem;
   text-align: center;
+}
+
+.switch-link--inline {
+  margin-top: -2px;
+  text-align: right;
 }
 
 a {

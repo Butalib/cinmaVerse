@@ -12,11 +12,7 @@ import { MovieDetail } from '../interfaces/movie-detail.interface';
     @if (movie(); as m) {
       <div class="hero">
         <div class="hero__poster-wrapper">
-          <img
-            class="hero__poster"
-            [src]="m.moviePoster"
-            [alt]="m.movieName"
-            loading="eager" />
+          <img class="hero__poster" [src]="m.moviePoster" [alt]="m.movieName" loading="eager" />
         </div>
 
         <div class="hero__info">
@@ -26,7 +22,7 @@ import { MovieDetail } from '../interfaces/movie-detail.interface';
             @if (m.movieRating > 0) {
               <span class="hero__rating">
                 <span class="material-symbols-outlined">star</span>
-                {{ m.movieRating | number:'1.1-1' }}
+                {{ m.movieRating | number: '1.1-1' }}
               </span>
             }
             <span class="hero__duration">{{ m.movieDuration }}</span>
@@ -50,10 +46,6 @@ import { MovieDetail } from '../interfaces/movie-detail.interface';
                 Watch Trailer
               </a>
             }
-            <button type="button" class="btn btn-ghost">
-              <span class="material-symbols-outlined">bookmark_add</span>
-              Add to Watchlist
-            </button>
           </div>
         </div>
       </div>

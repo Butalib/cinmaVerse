@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-user-header',
@@ -7,4 +7,10 @@ import { RouterLink } from '@angular/router';
   templateUrl: './user-header.html',
   styleUrl: './user-header.scss',
 })
-export class UserHeader {}
+export class UserHeader {
+  private readonly router = inject(Router);
+
+  goToProfile(): void {
+    void this.router.navigate(['/user/profile']);
+  }
+}

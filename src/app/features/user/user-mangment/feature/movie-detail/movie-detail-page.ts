@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -18,12 +12,7 @@ import { BookPanelComponent } from './book-panel/book-panel.component';
 @Component({
   selector: 'app-movie-detail-page',
   standalone: true,
-  imports: [
-    CommonModule,
-    MovieHeroComponent,
-    MovieTabsComponent,
-    BookPanelComponent,
-  ],
+  imports: [CommonModule, MovieHeroComponent, MovieTabsComponent, BookPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -46,9 +35,7 @@ import { BookPanelComponent } from './book-panel/book-panel.component';
 
           <div class="page__sidebar">
             <div class="page__sidebar-sticky">
-              <app-book-panel
-                [showtimes]="m.showTimes"
-                (continueClick)="onContinue($event)" />
+              <app-book-panel [showtimes]="m.showTimes" (continueClick)="onContinue($event)" />
             </div>
           </div>
         </div>
@@ -99,8 +86,12 @@ import { BookPanelComponent } from './book-panel/book-panel.component';
       }
 
       @keyframes spin {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
       }
 
       .page__loading p,
@@ -159,17 +150,10 @@ export class MovieDetailPage implements OnInit {
 
     this.movieDetailService.getMovieDetail(movieId).subscribe({
       next: (movie: MovieDetail) => {
-        console.log('[MovieDetailPage] Loaded movie:', movie);
-        console.log('[MovieDetailPage] movie.showTimes:', movie.showTimes);
-        console.log('[MovieDetailPage] movie.showTimes.length:', movie.showTimes?.length);
-        console.log('[MovieDetailPage] movie.genres:', movie.genres);
-        console.log('[MovieDetailPage] movie.castMembers:', movie.castMembers);
-        console.log('[MovieDetailPage] movie.images:', movie.images);
         this.movie.set(movie);
         this.loading.set(false);
       },
-      error: (err) => {
-        console.error('[MovieDetailPage] Failed to load movie:', err);
+      error: () => {
         this.error.set('Failed to load movie details. Please try again.');
         this.loading.set(false);
       },
