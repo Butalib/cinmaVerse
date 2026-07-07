@@ -35,7 +35,12 @@ jobs:
         run: npx ng build --configuration production --base-href ./ --deploy-url ./
 
       - name: SPA Fallback For GitHub Pages
-        run: cp dist/cinmaverse-web/browser/index.html dist/cinmaverse-web/browser/404.html
+        run: |
+          if [ -f dist/cinmaverse-web/browser/index.html ]; then
+            cp dist/cinmaverse-web/browser/index.html dist/cinmaverse-web/browser/404.html
+          else
+            cp dist/cinmaverse-web/index.html dist/cinmaverse-web/404.html
+          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
